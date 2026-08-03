@@ -1,0 +1,44 @@
+[package]
+name = "order-management"
+version = "0.1.0"
+edition = "2024"
+description = "Test repo — a small Rust Axum order-management API for learning purposes. Not production-ready."
+
+[dependencies]
+async-trait = "0.1"
+axum = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9", features = ["sqlite", "runtime-tokio", "migrate", "macros", "chrono"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+base64 = "0.22"
+tower-http = { version = "0.6", features = ["trace", "request-id"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+# Strict by default: fail fast on risky constructs.
+# Tests opt out via crate-level `#![allow(...)]`.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+# Max runtime performance. Slower compiles (codegen-units = 1, fat LTO),
+# but this is a server binary where runtime speed wins over build time.
+[profile.release]
+opt-level = 3          # default, kept explicit
+lto = "fat"           # link-time optimization across all crates
+codegen-units = 1      # one unit = whole-crate optimization
+panic = "abort"       # no unwinding machinery; panics kill process anyway
+strip = true           # drop debug symbols from release binary
